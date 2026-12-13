@@ -4,6 +4,16 @@
 All notable changes to this project will be documented in this file.
 <!--- END HEADER -->
 
+## 6.2.1 (2026-12-13)
+
+### Security
+
+* Reject XML signatures that do not follow the SAML signature profile: exactly one Reference, to the signed element, with enveloped-signature and canonicalization transforms only (GHSA-r8pf-4g8g-mvmh)
+* Reject assertions whose AudienceRestriction does not include the own entity ID (GHSA-2wxf-v443-pf8r)
+* HTTP-Redirect binding: reject a query with both SAMLRequest and SAMLResponse, or with a repeated signature parameter, so that the signature always covers the parsed message (GHSA-9pqw-3434-5p84)
+* Reject empty or non-Base64 query-string signatures instead of treating them as missing (GHSA-736g-vrj2-rrpj)
+* Verify the assertion signature before storing its ID in the replay store (GHSA-gv35-633j-vcj8)
+
 ## 6.2.0 (2026-12-13)
 
 ### Features
