@@ -4,6 +4,22 @@
 All notable changes to this project will be documented in this file.
 <!--- END HEADER -->
 
+## 5.2.0 (2026-12-13)
+
+### Security
+
+* Require robrichards/xmlseclibs ^4.0.2 || ^5.0 instead of ^3.1.5, which is affected by the August 2026 xmlseclibs advisories (#120) (#140)
+
+### Features
+
+* Support robrichards/xmlseclibs 4.0 and 5.0 (#140)
+
+### Behaviour change
+
+* Assertions encrypted with RSA-1.5 key transport can no longer be decrypted (#140)
+* EncryptedElementWriter defaults to RSA-OAEP key transport instead of RSA-1.5 (#140)
+* phpseclib/phpseclib ^3.0 is a new direct dependency (#140)
+
 ## 5.1.1 (2026-10-16)
 
 ### Security
