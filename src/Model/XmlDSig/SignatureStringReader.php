@@ -52,13 +52,22 @@ class SignatureStringReader extends AbstractSignatureReader
      */
     public function validate(XMLSecurityKey $key): bool
     {
-        if (null == $this->getSignature()) {
+        if (null === $this->getSignature()) {
             return false;
         }
 
-        $key = $this->castKeyIfNecessary($key);
+        // A signature parameter that is present but empty or not Base64 is an invalid signature,
+        // not a missing one: returning false would make callers treat it as "not verified".
+        if ('' === $this->getSignature()) {
+            throw new LightSamlSecurityException('Empty signature on query string');
+        }
 
         $signature = base64_decode($this->getSignature(), true);
+        if (false === $signature || '' === $signature) {
+            throw new LightSamlSecurityException('Signature on query string is not valid Base64');
+        }
+
+        $key = $this->castKeyIfNecessary($key);
 
         // verifySignature() returns 1 (valid), 0 (invalid) or -1 (error): anything but 1 must be rejected.
         if (1 !== $key->verifySignature($this->getData(), $signature)) {

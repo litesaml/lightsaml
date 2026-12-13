@@ -118,6 +118,9 @@ class HttpRedirectBinding extends AbstractBinding
     protected function loadSignature(SamlMessage $message, array $data): void
     {
         if (array_key_exists('Signature', $data)) {
+            if ('' === $data['Signature']) {
+                throw new LightSamlBindingException('Empty Signature parameter');
+            }
             if (false == array_key_exists('SigAlg', $data)) {
                 throw new LightSamlBindingException('Missing signature algorithm');
             }
