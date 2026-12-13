@@ -18,6 +18,11 @@ use Psr\Http\Message\ServerRequestInterface;
 
 class HttpRedirectBinding extends AbstractBinding
 {
+    /**
+     * Query parameters involved in the HTTP-Redirect signature (SAML Bindings 3.4.4.1).
+     */
+    private const SIGNATURE_PARAMETERS = ['SAMLRequest', 'SAMLResponse', 'RelayState', 'SigAlg', 'Signature'];
+
     public function __construct(private readonly ?ResponseFactoryInterface $responseFactory = null)
     {
     }
@@ -207,6 +212,13 @@ class HttpRedirectBinding extends AbstractBinding
          */
         $sigQuery = $relayState = $sigAlg = '';
         $data = $this->parseQueryString($request->getUri()->getQuery());
+
+        // The signature covers either SAMLRequest or SAMLResponse. With both present, the signed one
+        // and the one getMessageStringFromData() parses could differ, so such a request is rejected.
+        if (array_key_exists('SAMLRequest', $data) && array_key_exists('SAMLResponse', $data)) {
+            throw new LightSamlBindingException('Request must not contain both SAMLRequest and SAMLResponse parameters');
+        }
+
         $result = [];
         foreach ($data as $name => $value) {
             $result[$name] = urldecode($value);
@@ -237,6 +249,10 @@ class HttpRedirectBinding extends AbstractBinding
             $name = $tmp[0];
             $value = 2 === count($tmp) ? $tmp[1] : '';
             $name = urldecode($name);
+            // A repeated parameter could make the signed value differ from the parsed one.
+            if (in_array($name, self::SIGNATURE_PARAMETERS, true) && array_key_exists($name, $result)) {
+                throw new LightSamlBindingException(sprintf('Duplicate %s parameter', $name));
+            }
             $result[$name] = $value;
         }
 
