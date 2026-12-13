@@ -106,17 +106,26 @@ class SignatureXmlReader extends AbstractSignatureReader
         $xpath = new DOMXPath($doc);
         $xpath->registerNamespace('ds', XMLSecurityDSig::XMLDSIGNS);
 
+        // SAML signature profile (SAMLSig 5.4.2): a single Reference, to the ID of the signed element.
+        // Anything else may digest a different (or no) part of the document (GHSA-r8pf-4g8g-mvmh).
         $refs = $xpath->query('./ds:SignedInfo/ds:Reference', $sigNode);
-        if (!$refs || $refs->length === 0) {
-            return;
+        if (!$refs || $refs->length !== 1) {
+            throw new LightSamlSecurityException(sprintf(
+                'Signature must contain exactly one Reference, found %d',
+                $refs ? $refs->length : 0
+            ));
         }
 
         foreach ($refs as $ref) {
             /** @var DOMElement $ref */
             $uri = $ref->getAttribute('URI');
             if (!str_starts_with($uri, '#') || $uri === '#') {
-                continue;
+                throw new LightSamlSecurityException(sprintf(
+                    'Signature Reference URI "%s" is not a same-document reference to the signed element',
+                    $uri
+                ));
             }
+            $this->assertSamlProfileTransforms($xpath, $ref);
             $id = substr($uri, 1);
 
             $parent = $sigNode->parentNode;
@@ -157,6 +166,33 @@ class SignatureXmlReader extends AbstractSignatureReader
                     'Duplicate ID "%s" found in document: XML Signature Wrapping attack detected',
                     $id
                 ));
+            }
+        }
+    }
+
+    /**
+     * Only the transforms of the SAML signature profile (SAMLSig 5.4.4) are allowed: enveloped
+     * signature and canonicalization. An XPath or XSLT transform could select no node at all,
+     * so that the digest would not cover the signed element.
+     *
+     * @throws LightSamlSecurityException
+     */
+    private function assertSamlProfileTransforms(DOMXPath $xpath, DOMElement $reference): void
+    {
+        $allowed = [
+            SamlConstants::XMLSEC_TRANSFORM_ALGORITHM_ENVELOPED_SIGNATURE,
+            XMLSecurityDSig::C14N,
+            XMLSecurityDSig::C14N_COMMENTS,
+            XMLSecurityDSig::EXC_C14N,
+            XMLSecurityDSig::EXC_C14N_COMMENTS,
+        ];
+
+        $transforms = $xpath->query('./ds:Transforms/ds:Transform', $reference);
+        foreach ($transforms ?: [] as $transform) {
+            /** @var DOMElement $transform */
+            $algorithm = $transform->getAttribute('Algorithm');
+            if (!in_array($algorithm, $allowed, true)) {
+                throw new LightSamlSecurityException(sprintf('Signature Reference transform "%s" is not allowed', $algorithm));
             }
         }
     }
