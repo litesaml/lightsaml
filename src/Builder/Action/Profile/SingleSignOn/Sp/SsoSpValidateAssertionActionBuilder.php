@@ -40,20 +40,22 @@ class SsoSpValidateAssertionActionBuilder extends AbstractProfileActionBuilder
             $this->buildContainer->getSystemContainer()->getLogger(),
             $this->buildContainer->getServiceContainer()->getEndpointResolver()
         ));
-        $this->add(new RepeatedIdValidatorAction(
-            $this->buildContainer->getSystemContainer()->getLogger(),
-            $this->buildContainer->getStoreContainer()->getIdStateStore()
-        ));
         $this->add(new TimeValidatorAction(
             $this->buildContainer->getSystemContainer()->getLogger(),
             $this->buildContainer->getServiceContainer()->getAssertionTimeValidator(),
             $this->buildContainer->getSystemContainer()->getTimeProvider(),
             120
         ));
+        // Verify the signature before any action that writes state: RepeatedIdValidatorAction stores
+        // the assertion ID, so it must only see authenticated assertions (GHSA-gv35-633j-vcj8).
         $this->add(new AssertionSignatureValidatorAction(
             $this->buildContainer->getSystemContainer()->getLogger(),
             $this->buildContainer->getServiceContainer()->getSignatureValidator(),
             true
+        ));
+        $this->add(new RepeatedIdValidatorAction(
+            $this->buildContainer->getSystemContainer()->getLogger(),
+            $this->buildContainer->getStoreContainer()->getIdStateStore()
         ));
     }
 }
