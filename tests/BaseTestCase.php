@@ -11,11 +11,17 @@ use LightSaml\Credential\X509CredentialInterface;
 use LightSaml\Criteria\CriteriaInterface;
 use LightSaml\Criteria\CriteriaSet;
 use LightSaml\Model\Assertion\Assertion;
+use LightSaml\Model\Metadata\AssertionConsumerService;
 use LightSaml\Model\Metadata\Endpoint;
 use LightSaml\Model\Metadata\EndpointReference;
+use LightSaml\Model\Metadata\EntityDescriptor;
+use LightSaml\Model\Metadata\SpSsoDescriptor;
 use LightSaml\Profile\Profiles;
 use LightSaml\Provider\TimeProvider\TimeProviderInterface;
 use LightSaml\Resolver\Credential\CredentialResolverInterface;
+use LightSaml\Resolver\Endpoint\Criteria\DescriptorTypeCriteria;
+use LightSaml\Resolver\Endpoint\Criteria\LocationCriteria;
+use LightSaml\Resolver\Endpoint\Criteria\ServiceTypeCriteria;
 use LightSaml\Resolver\Endpoint\EndpointResolverInterface;
 use LightSaml\Resolver\Signature\SignatureResolverInterface;
 use LightSaml\Store\EntityDescriptor\EntityDescriptorStoreInterface;
@@ -38,6 +44,27 @@ abstract class BaseTestCase extends TestCase
     public function getTimeProviderMock(): TimeProviderInterface&MockObject
     {
         return $this->getMockBuilder(TimeProviderInterface::class)->getMock();
+    }
+
+    /**
+     * Builds an own endpoint that matches the descriptor type, service type and location criteria,
+     * as a real endpoint resolver would return it.
+     */
+    public function getEndpointReferenceMatching(CriteriaSet $criteriaSet): EndpointReference
+    {
+        $descriptorCriteria = $criteriaSet->getSingle(DescriptorTypeCriteria::class);
+        $descriptorType = $descriptorCriteria instanceof DescriptorTypeCriteria ? $descriptorCriteria->getDescriptorType() : SpSsoDescriptor::class;
+        $serviceCriteria = $criteriaSet->getSingle(ServiceTypeCriteria::class);
+        $serviceType = $serviceCriteria instanceof ServiceTypeCriteria ? $serviceCriteria->getServiceType() : AssertionConsumerService::class;
+
+        /** @var Endpoint $endpoint */
+        $endpoint = new $serviceType();
+        $locationCriteria = $criteriaSet->getSingle(LocationCriteria::class);
+        if ($locationCriteria instanceof LocationCriteria) {
+            $endpoint->setLocation($locationCriteria->getLocation());
+        }
+
+        return new EndpointReference(new EntityDescriptor(), new $descriptorType(), $endpoint);
     }
 
     public function getEndpointReferenceMock(Endpoint $endpoint): EndpointReference&MockObject

@@ -10,9 +10,13 @@ use LightSaml\Criteria\CriteriaSet;
 use LightSaml\Error\LightSamlContextException;
 use LightSaml\Model\Metadata\IdpSsoDescriptor;
 use LightSaml\Model\Metadata\SpSsoDescriptor;
+use LightSaml\Resolver\Endpoint\CompositeEndpointResolver;
 use LightSaml\Resolver\Endpoint\Criteria\DescriptorTypeCriteria;
 use LightSaml\Resolver\Endpoint\Criteria\LocationCriteria;
+use LightSaml\Resolver\Endpoint\DescriptorTypeEndpointResolver;
 use LightSaml\Resolver\Endpoint\EndpointResolverInterface;
+use LightSaml\Resolver\Endpoint\LocationEndpointResolver;
+use LightSaml\Resolver\Endpoint\ServiceTypeEndpointResolver;
 use Psr\Log\LoggerInterface;
 
 abstract class AbstractDestinationValidatorAction extends AbstractProfileAction
@@ -33,6 +37,14 @@ abstract class AbstractDestinationValidatorAction extends AbstractProfileAction
 
         $criteriaSet = $this->getCriteriaSet($context, $destination);
         $endpoints = $this->endpointResolver->resolve($criteriaSet, $context->getOwnEntityDescriptor()->getAllEndpoints());
+        // Apply the descriptor type, service type and location criteria here as well: the injected
+        // resolver may ignore them (BindingEndpointResolver does), and this check then accepted any
+        // URL (GHSA-82pp-g34w-xv25).
+        $endpoints = (new CompositeEndpointResolver([
+            new DescriptorTypeEndpointResolver(),
+            new ServiceTypeEndpointResolver(),
+            new LocationEndpointResolver(),
+        ]))->resolve($criteriaSet, $endpoints);
 
         if ($endpoints !== []) {
             return;
