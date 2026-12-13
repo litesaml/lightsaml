@@ -5,6 +5,7 @@ namespace LightSaml\Builder\Action\Profile\SingleSignOn\Sp;
 use LightSaml\Action\Assertion\Inbound\AssertionIssuerFormatValidatorAction;
 use LightSaml\Action\Assertion\Inbound\AssertionSignatureValidatorAction;
 use LightSaml\Action\Assertion\Inbound\AssertionValidatorAction;
+use LightSaml\Action\Assertion\Inbound\AudienceValidatorAction;
 use LightSaml\Action\Assertion\Inbound\InResponseToValidatorAction;
 use LightSaml\Action\Assertion\Inbound\KnownAssertionIssuerAction;
 use LightSaml\Action\Assertion\Inbound\RecipientValidatorAction;
@@ -36,6 +37,9 @@ class SsoSpValidateAssertionActionBuilder extends AbstractProfileActionBuilder
         $this->add(new RecipientValidatorAction(
             $this->buildContainer->getSystemContainer()->getLogger(),
             $this->buildContainer->getServiceContainer()->getEndpointResolver()
+        ));
+        $this->add(new AudienceValidatorAction(
+            $this->buildContainer->getSystemContainer()->getLogger()
         ));
         $this->add(new TimeValidatorAction(
             $this->buildContainer->getSystemContainer()->getLogger(),
