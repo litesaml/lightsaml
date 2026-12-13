@@ -5,8 +5,10 @@ namespace LightSaml\Credential;
 use InvalidArgumentException;
 use LightSaml\Error\LightSamlSecurityException;
 use LightSaml\SamlConstants;
-use phpseclib3\Crypt\Common\PrivateKey;
-use phpseclib3\Crypt\PublicKeyLoader;
+use phpseclib3\Crypt\Common\PrivateKey as PrivateKey3;
+use phpseclib3\Crypt\PublicKeyLoader as PublicKeyLoader3;
+use phpseclib4\Crypt\Common\PrivateKey as PrivateKey4;
+use phpseclib4\Crypt\PublicKeyLoader as PublicKeyLoader4;
 use RobRichards\XMLSecLibs\XMLSecurityKey;
 
 class KeyHelper
@@ -122,11 +124,16 @@ class KeyHelper
         }
 
         if (str_contains($material, 'PRIVATE KEY')) {
-            $private = '' === $key->passphrase
-                ? PublicKeyLoader::load($material)
-                : PublicKeyLoader::load($material, $key->passphrase);
+            // phpseclib 3 and 4 share this API but differ in root namespace.
+            $isPhpseclib4 = class_exists(PublicKeyLoader4::class);
+            $loaderClass = $isPhpseclib4 ? PublicKeyLoader4::class : PublicKeyLoader3::class;
+            $privateKeyClass = $isPhpseclib4 ? PrivateKey4::class : PrivateKey3::class;
 
-            if (!$private instanceof PrivateKey) {
+            $private = '' === $key->passphrase
+                ? $loaderClass::load($material)
+                : $loaderClass::load($material, $key->passphrase);
+
+            if (!$private instanceof $privateKeyClass) {
                 throw new LightSamlSecurityException('Unable to get public key from XMLSecurityKey.');
             }
 

@@ -8,6 +8,8 @@ parameters:
         -
             message: '#phpseclib[34]\\Crypt\\#'
             paths:
+                - src/Credential/KeyHelper.php
                 - src/Credential/RsaPssKey.php
                 - tests/Credential/RsaPssKeyTest.php
+                - tests/Functional/Model/XmlDSig/SignatureAlgorithmAllowlistTest.php
             reportUnmatched: false
