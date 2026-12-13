@@ -4,6 +4,10 @@ namespace Tests\Action\Assertion\Inbound;
 
 use LightSaml\Action\Assertion\Inbound\AudienceValidatorAction;
 use LightSaml\Build\Container\BuildContainerInterface;
+use LightSaml\Build\Container\PartyContainerInterface;
+use LightSaml\Build\Container\ServiceContainerInterface;
+use LightSaml\Build\Container\StoreContainerInterface;
+use LightSaml\Build\Container\SystemContainerInterface;
 use LightSaml\Builder\Action\Profile\SingleSignOn\Sp\SsoSpValidateAssertionActionBuilder;
 use LightSaml\Context\Profile\AssertionContext;
 use LightSaml\Context\Profile\ProfileContext;
@@ -13,6 +17,14 @@ use LightSaml\Model\Assertion\AudienceRestriction;
 use LightSaml\Model\Assertion\Conditions;
 use LightSaml\Model\Metadata\EntityDescriptor;
 use LightSaml\Profile\Profiles;
+use LightSaml\Provider\TimeProvider\TimeProviderInterface;
+use LightSaml\Resolver\Endpoint\EndpointResolverInterface;
+use LightSaml\Store\EntityDescriptor\EntityDescriptorStoreInterface;
+use LightSaml\Store\Id\IdStoreInterface;
+use LightSaml\Store\Request\RequestStateStoreInterface;
+use LightSaml\Validator\Model\Assertion\AssertionTimeValidator;
+use LightSaml\Validator\Model\Assertion\AssertionValidatorInterface;
+use LightSaml\Validator\Model\Signature\SignatureValidatorInterface;
 use Psr\Log\NullLogger;
 use Tests\BaseTestCase;
 
@@ -70,7 +82,26 @@ class AudienceValidatorActionTest extends BaseTestCase
 
     public function test_sp_assertion_pipeline_validates_audience(): void
     {
+        // 4.x container interfaces have no return types: every getter used by the builder is stubbed.
+        $system = $this->createStub(SystemContainerInterface::class);
+        $system->method('getLogger')->willReturn(new NullLogger());
+        $system->method('getTimeProvider')->willReturn($this->createStub(TimeProviderInterface::class));
+        $service = $this->createStub(ServiceContainerInterface::class);
+        $service->method('getAssertionValidator')->willReturn($this->createStub(AssertionValidatorInterface::class));
+        $service->method('getAssertionTimeValidator')->willReturn($this->createStub(AssertionTimeValidator::class));
+        $service->method('getEndpointResolver')->willReturn($this->createStub(EndpointResolverInterface::class));
+        $service->method('getSignatureValidator')->willReturn($this->createStub(SignatureValidatorInterface::class));
+        $store = $this->createStub(StoreContainerInterface::class);
+        $store->method('getIdStateStore')->willReturn($this->createStub(IdStoreInterface::class));
+        $store->method('getRequestStateStore')->willReturn($this->createStub(RequestStateStoreInterface::class));
+        $party = $this->createStub(PartyContainerInterface::class);
+        $party->method('getIdpEntityDescriptorStore')->willReturn($this->createStub(EntityDescriptorStoreInterface::class));
+
         $buildContainer = $this->createStub(BuildContainerInterface::class);
+        $buildContainer->method('getSystemContainer')->willReturn($system);
+        $buildContainer->method('getServiceContainer')->willReturn($service);
+        $buildContainer->method('getStoreContainer')->willReturn($store);
+        $buildContainer->method('getPartyContainer')->willReturn($party);
         $classes = array_map('get_class', (new SsoSpValidateAssertionActionBuilder($buildContainer))->build()->getChildren());
 
         $this->assertContains(AudienceValidatorAction::class, $classes);
