@@ -30,8 +30,10 @@ use LightSaml\Resolver\Endpoint\EndpointResolverInterface;
 use LightSaml\SamlConstants;
 use LightSaml\Store\EntityDescriptor\EntityDescriptorStoreInterface;
 use LightSaml\Store\Id\IdArrayStore;
+use LightSaml\Store\Request\RequestStateStoreInterface;
 use LightSaml\Validator\Model\Assertion\AssertionTimeValidator;
 use LightSaml\Validator\Model\Assertion\AssertionValidatorInterface;
+use LightSaml\Validator\Model\Signature\SignatureValidatorInterface;
 use Psr\Log\NullLogger;
 use Tests\BaseTestCase;
 
@@ -84,9 +86,11 @@ class SsoSpValidateAssertionActionBuilderTest extends BaseTestCase
         $endpointResolver = $this->createStub(EndpointResolverInterface::class);
         $endpointResolver->method('resolve')->willReturn([$this->createStub(EndpointReference::class)]);
         $service->method('getEndpointResolver')->willReturn($endpointResolver);
+        $service->method('getSignatureValidator')->willReturn($this->createStub(SignatureValidatorInterface::class));
 
         $store = $this->createStub(StoreContainerInterface::class);
         $store->method('getIdStateStore')->willReturn($idStore);
+        $store->method('getRequestStateStore')->willReturn($this->createStub(RequestStateStoreInterface::class));
 
         $idpStore = $this->createStub(EntityDescriptorStoreInterface::class);
         $idpStore->method('has')->willReturn(true);
