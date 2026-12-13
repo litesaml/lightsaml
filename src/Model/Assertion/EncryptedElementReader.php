@@ -18,6 +18,28 @@ use RobRichards\XMLSecLibs\XMLSecurityKey;
 
 class EncryptedElementReader extends EncryptedElement
 {
+    /**
+     * Key transport algorithms accepted when decrypting. RSA-1.5 stays rejected.
+     */
+    public const ALLOWED_KEY_ALGORITHMS = [
+        XMLSecurityKey::RSA_OAEP_MGF1P,
+        XMLSecurityKey::RSA_OAEP,
+    ];
+
+    /**
+     * Data encryption algorithms accepted when decrypting. xmlseclibs 5 rejects the CBC modes
+     * by default, lightsaml keeps accepting them as most identity providers still use them.
+     */
+    public const ALLOWED_DATA_ALGORITHMS = [
+        XMLSecurityKey::AES128_GCM,
+        XMLSecurityKey::AES192_GCM,
+        XMLSecurityKey::AES256_GCM,
+        XMLSecurityKey::AES128_CBC,
+        XMLSecurityKey::AES192_CBC,
+        XMLSecurityKey::AES256_CBC,
+        XMLSecurityKey::TRIPLEDES_CBC,
+    ];
+
     protected XMLSecEnc $xmlEnc;
 
     protected XMLSecurityKey $symmetricKey;
@@ -55,6 +77,9 @@ class EncryptedElementReader extends EncryptedElement
         /** @var DOMElement $encryptedData */
         $encryptedData = $list->item(0);
         $this->xmlEnc = new XMLSecEnc();
+        // Explicit allowlists give the same behaviour with xmlseclibs 4 (null = any) and 5 (GCM only).
+        $this->xmlEnc->allowedKeyAlgorithms = static::ALLOWED_KEY_ALGORITHMS;
+        $this->xmlEnc->allowedDataAlgorithms = static::ALLOWED_DATA_ALGORITHMS;
         $this->xmlEnc->setNode($encryptedData);
         $this->xmlEnc->type = $encryptedData->getAttribute('Type');
 
