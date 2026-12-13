@@ -33,7 +33,7 @@ class HttpRedirectBindingTest extends BaseTestCase
         $query = 'SAMLRequest=' . rawurlencode(base64_encode(gzdeflate($xml)))
             . '&SigAlg=' . rawurlencode('http://www.w3.org/2001/04/xmldsig-more#rsa-sha256')
             . '&Signature=';
-        $request = (new Psr17Factory())->createServerRequest('GET', 'https://sp.example.com/slo?' . $query);
+        $request = Request::create('https://sp.example.com/slo?' . $query);
 
         (new HttpRedirectBinding())->receive($request, new MessageContext());
     }
