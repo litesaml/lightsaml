@@ -32,7 +32,7 @@ class DestinationValidatorAuthnRequestActionTest extends BaseTestCase
                 $criteria = $arr[0];
                 $this->assertEquals(SingleSignOnService::class, $criteria->getServiceType());
 
-                return [1];
+                return [$this->getEndpointReferenceMatching($criteriaSet)];
             });
 
         $action->execute($context);
