@@ -3,6 +3,7 @@
 namespace LightSaml\Model\XmlDSig;
 
 use DOMNode;
+use Exception;
 use LightSaml\Error\LightSamlSecurityException;
 use LightSaml\Model\Context\DeserializationContext;
 use LightSaml\Model\Context\SerializationContext;
@@ -83,8 +84,14 @@ class SignatureStringReader extends AbstractSignatureReader
 
         $signature = base64_decode($this->getSignature(), true);
 
-        // verifySignature() returns 1 (valid), 0 (invalid) or -1 (error): anything but 1 must be rejected.
-        if (1 !== $key->verifySignature($this->getData(), $signature)) {
+        // xmlseclibs 4 returns 1 (valid), 0 (invalid) or -1 (error); xmlseclibs 5 throws on error.
+        // Anything but 1 must be rejected.
+        try {
+            $result = $key->verifySignature($this->getData(), $signature);
+        } catch (Exception $e) {
+            throw new LightSamlSecurityException('Unable to validate signature on query string', $e->getCode(), $e);
+        }
+        if (1 !== $result) {
             throw new LightSamlSecurityException('Unable to validate signature on query string');
         }
 

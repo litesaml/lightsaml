@@ -63,4 +63,17 @@ class RsaPssKey extends XMLSecurityKey
 
         return $key->verify($data, $signature) ? 1 : 0;
     }
+
+    /**
+     * xmlseclibs 5 only lets its own signature key types through XMLSecurityDSig::verify().
+     * This key verifies RSA-PSS itself, so it is a signature key too. Not called by xmlseclibs 4.
+     *
+     * @throws Exception
+     */
+    public function assertSignatureKey(): void
+    {
+        if (SamlConstants::RSA_PSS !== $this->type) {
+            throw new Exception(sprintf("Key type '%s' cannot be used for RSA-PSS signatures", $this->type));
+        }
+    }
 }
