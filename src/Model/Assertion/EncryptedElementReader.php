@@ -164,6 +164,7 @@ class EncryptedElementReader extends EncryptedElement
     {
         $encKey = $this->symmetricKeyInfo->encryptedCtx;
         $this->symmetricKeyInfo->key = $inputKey->key;
+        $this->symmetricKeyInfo->passphrase = $inputKey->passphrase;
 
         $keySize = $this->symmetricKey->getSymmetricKeySize();
         if (null === $keySize) {
