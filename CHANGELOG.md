@@ -4,6 +4,16 @@
 All notable changes to this project will be documented in this file.
 <!--- END HEADER -->
 
+## 6.2.2 (2026-12-13)
+
+### Security
+
+* Compare the assertion Recipient and the message Destination with the own endpoints again: since 5.0.0 both checks accepted any URL (GHSA-82pp-g34w-xv25)
+
+### Features
+
+* Restore LocationEndpointResolver, DescriptorTypeEndpointResolver, ServiceTypeEndpointResolver, IndexEndpointResolver and CompositeEndpointResolver; CompositeEndpointResolver::createDefault() combines them with BindingEndpointResolver (GHSA-82pp-g34w-xv25)
+
 ## 6.2.1 (2026-12-13)
 
 ### Security
