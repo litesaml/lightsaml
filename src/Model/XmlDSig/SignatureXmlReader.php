@@ -19,6 +19,29 @@ use RobRichards\XMLSecLibs\XMLSecurityKey;
 
 class SignatureXmlReader extends AbstractSignatureReader
 {
+    /**
+     * SignatureMethod algorithms accepted when verifying. Same set as castKeyIfNecessary():
+     * xmlseclibs 5 rejects RSA-SHA1 and RSA-PSS by default, lightsaml keeps accepting them.
+     */
+    public const ALLOWED_SIGNATURE_ALGORITHMS = [
+        XMLSecurityKey::RSA_SHA1,
+        XMLSecurityKey::RSA_SHA256,
+        XMLSecurityKey::RSA_SHA384,
+        XMLSecurityKey::RSA_SHA512,
+        SamlConstants::RSA_PSS,
+    ];
+
+    /**
+     * Reference DigestMethod algorithms accepted when verifying. xmlseclibs 5 rejects SHA-1
+     * by default, lightsaml keeps accepting it.
+     */
+    public const ALLOWED_DIGEST_ALGORITHMS = [
+        XMLSecurityDSig::SHA1,
+        XMLSecurityDSig::SHA256,
+        XMLSecurityDSig::SHA384,
+        XMLSecurityDSig::SHA512,
+    ];
+
     /** @var XMLSecurityDSig */
     protected $signature;
 
@@ -73,6 +96,11 @@ class SignatureXmlReader extends AbstractSignatureReader
             return false;
         }
 
+        // Explicit allowlists give the same behaviour with xmlseclibs 4 (null = any) and 5 (SHA-2 only).
+        // Set on every call: verify() checks the SignatureMethod against them too.
+        $this->signature->allowedSignatureAlgorithms = static::ALLOWED_SIGNATURE_ALGORITHMS;
+        $this->signature->allowedDigestAlgorithms = static::ALLOWED_DIGEST_ALGORITHMS;
+
         // These checks do not depend on the key and validateReference() detaches sigNode from the
         // document, so they can only run once: later calls (e.g. trying several keys) skip them.
         if (!$this->referenceValidated) {
@@ -90,8 +118,14 @@ class SignatureXmlReader extends AbstractSignatureReader
 
         $key = $this->castKeyIfNecessary($key);
 
-        // verify() returns 1 (valid), 0 (invalid) or -1 (error): anything but 1 must be rejected.
-        if (1 !== $this->signature->verify($key)) {
+        // xmlseclibs 4 returns 1 (valid), 0 (invalid) or -1 (error); xmlseclibs 5 throws on error.
+        // Anything but 1 must be rejected.
+        try {
+            $result = $this->signature->verify($key);
+        } catch (Exception $e) {
+            throw new LightSamlSecurityException('Unable to verify Signature', $e->getCode(), $e);
+        }
+        if (1 !== $result) {
             throw new LightSamlSecurityException('Unable to verify Signature');
         }
 
