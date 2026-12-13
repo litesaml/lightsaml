@@ -4,11 +4,14 @@ namespace Tests\Model\XmlDSig;
 
 use LightSaml\Credential\KeyHelper;
 use LightSaml\Credential\X509Certificate;
+use LightSaml\Credential\X509Credential;
+use LightSaml\Error\LightSamlSecurityException;
 use LightSaml\Model\Context\DeserializationContext;
 use LightSaml\Model\Context\SerializationContext;
 use LightSaml\Model\XmlDSig\AbstractSignatureReader;
 use LightSaml\Model\XmlDSig\SignatureStringReader;
 use LogicException;
+use RobRichards\XMLSecLibs\XMLSecurityKey;
 use Tests\BaseTestCase;
 
 class SignatureStringReaderTest extends BaseTestCase
@@ -49,6 +52,34 @@ class SignatureStringReaderTest extends BaseTestCase
         $reader = new SignatureStringReader($signature, $privateKey->type, $data);
         $result = $reader->validate($publicKey);
         $this->assertTrue($result);
+    }
+
+    public function test_validate_rejects_empty_signature(): void
+    {
+        $this->expectException(LightSamlSecurityException::class);
+        $this->expectExceptionMessage('Empty signature on query string');
+
+        $reader = new SignatureStringReader('', XMLSecurityKey::RSA_SHA256, 'data');
+        $reader->validate(KeyHelper::createPublicKey(X509Certificate::fromFile(__DIR__ . '/../../resources/saml.crt')));
+    }
+
+    public function test_validate_rejects_non_base64_signature(): void
+    {
+        $this->expectException(LightSamlSecurityException::class);
+        $this->expectExceptionMessage('Signature on query string is not valid Base64');
+
+        $reader = new SignatureStringReader('not!base64!!', XMLSecurityKey::RSA_SHA256, 'data');
+        $reader->validate(KeyHelper::createPublicKey(X509Certificate::fromFile(__DIR__ . '/../../resources/saml.crt')));
+    }
+
+    public function test_validate_multi_does_not_report_empty_signature_as_not_performed(): void
+    {
+        $credential = new X509Credential(X509Certificate::fromFile(__DIR__ . '/../../resources/saml.crt'));
+        $reader = new SignatureStringReader('', XMLSecurityKey::RSA_SHA256, 'data');
+
+        $this->expectException(LightSamlSecurityException::class);
+
+        $reader->validateMulti([$credential]);
     }
 
     public function test_serialize_throws_exception()
