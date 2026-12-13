@@ -10,10 +10,14 @@ use LightSaml\Error\LightSamlContextException;
 use LightSaml\Model\Assertion\SubjectConfirmation;
 use LightSaml\Model\Metadata\AssertionConsumerService;
 use LightSaml\Model\Metadata\SpSsoDescriptor;
+use LightSaml\Resolver\Endpoint\CompositeEndpointResolver;
 use LightSaml\Resolver\Endpoint\Criteria\DescriptorTypeCriteria;
 use LightSaml\Resolver\Endpoint\Criteria\LocationCriteria;
 use LightSaml\Resolver\Endpoint\Criteria\ServiceTypeCriteria;
+use LightSaml\Resolver\Endpoint\DescriptorTypeEndpointResolver;
 use LightSaml\Resolver\Endpoint\EndpointResolverInterface;
+use LightSaml\Resolver\Endpoint\LocationEndpointResolver;
+use LightSaml\Resolver\Endpoint\ServiceTypeEndpointResolver;
 use Psr\Log\LoggerInterface;
 
 class RecipientValidatorAction extends AbstractAssertionAction
@@ -53,6 +57,14 @@ class RecipientValidatorAction extends AbstractAssertionAction
         ]);
         $ownEntityDescriptor = $context->getProfileContext()->getOwnEntityDescriptor();
         $arrEndpoints = $this->endpointResolver->resolve($criteriaSet, $ownEntityDescriptor->getAllEndpoints());
+        // Apply the descriptor type, service type and location criteria here as well: the injected
+        // resolver may ignore them (BindingEndpointResolver does), and this check then accepted any
+        // URL (GHSA-82pp-g34w-xv25).
+        $arrEndpoints = (new CompositeEndpointResolver([
+            new DescriptorTypeEndpointResolver(),
+            new ServiceTypeEndpointResolver(),
+            new LocationEndpointResolver(),
+        ]))->resolve($criteriaSet, $arrEndpoints);
 
         if ($arrEndpoints === []) {
             $message = sprintf("Recipient '%s' does not match SP descriptor", $recipient);

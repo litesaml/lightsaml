@@ -14,6 +14,7 @@ use LightSaml\Build\Container\SystemContainerInterface;
 use LightSaml\Builder\Action\Profile\SingleSignOn\Sp\SsoSpValidateAssertionActionBuilder;
 use LightSaml\Context\Profile\AssertionContext;
 use LightSaml\Context\Profile\ProfileContext;
+use LightSaml\Criteria\CriteriaSet;
 use LightSaml\Error\LightSamlContextException;
 use LightSaml\Model\Assertion\Assertion;
 use LightSaml\Model\Assertion\AuthnStatement;
@@ -22,7 +23,6 @@ use LightSaml\Model\Assertion\NameID;
 use LightSaml\Model\Assertion\Subject;
 use LightSaml\Model\Assertion\SubjectConfirmation;
 use LightSaml\Model\Assertion\SubjectConfirmationData;
-use LightSaml\Model\Metadata\EndpointReference;
 use LightSaml\Model\Metadata\EntityDescriptor;
 use LightSaml\Profile\Profiles;
 use LightSaml\Provider\TimeProvider\TimeProviderInterface;
@@ -84,7 +84,7 @@ class SsoSpValidateAssertionActionBuilderTest extends BaseTestCase
         $service->method('getAssertionValidator')->willReturn($this->createStub(AssertionValidatorInterface::class));
         $service->method('getAssertionTimeValidator')->willReturn($this->createStub(AssertionTimeValidator::class));
         $endpointResolver = $this->createStub(EndpointResolverInterface::class);
-        $endpointResolver->method('resolve')->willReturn([$this->createStub(EndpointReference::class)]);
+        $endpointResolver->method('resolve')->willReturnCallback(fn (CriteriaSet $criteriaSet): array => [$this->getEndpointReferenceMatching($criteriaSet)]);
         $service->method('getEndpointResolver')->willReturn($endpointResolver);
         $service->method('getSignatureValidator')->willReturn($this->createStub(SignatureValidatorInterface::class));
 
