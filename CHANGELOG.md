@@ -4,6 +4,27 @@
 All notable changes to this project will be documented in this file.
 <!--- END HEADER -->
 
+## 4.8.0 (2026-12-13)
+
+### Security
+
+* Require robrichards/xmlseclibs ^4.0.2 || ^5.0 instead of ^3.1.5, which is affected by the August 2026 xmlseclibs advisories (#120) (#134) (#139)
+
+### Features
+
+* Support robrichards/xmlseclibs 5.0 on PHP 8.3+; PHP 8.1 and 8.2 resolve xmlseclibs 4.0.2 (#139)
+
+### Bug Fixes
+
+* Wrap signature verification exceptions thrown by xmlseclibs 5 in LightSamlSecurityException (#139)
+* Verify RSA-PSS XML signatures with xmlseclibs 5 (#139)
+
+### Behaviour change
+
+* Assertions encrypted with RSA-1.5 key transport can no longer be decrypted (#134)
+* EncryptedElementWriter defaults to RSA-OAEP key transport instead of RSA-1.5 (#134)
+* phpseclib/phpseclib ^3.0 is a new direct dependency (#134)
+
 ## 4.7.2 (2026-10-16)
 
 ### Security
