@@ -5,10 +5,24 @@ namespace LightSaml\Credential;
 use InvalidArgumentException;
 use LightSaml\Error\LightSamlSecurityException;
 use LightSaml\SamlConstants;
+use phpseclib3\Crypt\Common\PrivateKey;
+use phpseclib3\Crypt\PublicKeyLoader;
 use RobRichards\XMLSecLibs\XMLSecurityKey;
 
 class KeyHelper
 {
+    private const SUPPORTED_PUBLIC_KEY_TYPES = [
+        X509Certificate::PUBLIC_KEY_TYPE_RSA,
+        X509Certificate::PUBLIC_KEY_TYPE_RSA_PSS,
+    ];
+
+    private const RSA_KEY_TYPES = [
+        XMLSecurityKey::RSA_SHA1,
+        XMLSecurityKey::RSA_SHA256,
+        XMLSecurityKey::RSA_SHA384,
+        XMLSecurityKey::RSA_SHA512,
+    ];
+
     /**
      * @param string $key        Key content or key filename
      * @param string $passphrase Passphrase for the private key
@@ -31,12 +45,27 @@ class KeyHelper
             throw new LightSamlSecurityException('Unrecognized certificate signature algorithm');
         }
 
+        // The signature algorithm comes from the certificate's issuer: an RSA CA can issue e.g. EC certificates.
+        $keyType = $certificate->getPublicKeyType();
+        if (null !== $keyType && !in_array($keyType, self::SUPPORTED_PUBLIC_KEY_TYPES, true)) {
+            throw new LightSamlSecurityException(sprintf(
+                'Unsupported certificate public key type "%s": only RSA keys are supported',
+                $keyType
+            ));
+        }
+
         if ($algo === SamlConstants::RSA_PSS) {
             $hashAlgo = $certificate->getPssHashAlgorithm() ?? 'SHA256';
             $key = new RsaPssKey($hashAlgo);
             $key->loadKey($certificate->toPem(), false, true);
 
             return $key;
+        }
+
+        // The issuer may have used an algorithm that is not an RSA key type (e.g. MD5): the key itself
+        // is RSA, and it is re-typed to the document's SignatureMethod when verifying anyway.
+        if (!in_array($algo, self::RSA_KEY_TYPES, true)) {
+            $algo = X509Certificate::DEFAULT_RSA_ALGORITHM;
         }
 
         $key = new XMLSecurityKey($algo, ['type' => 'public']);
@@ -74,8 +103,8 @@ class KeyHelper
     }
 
     /**
-     * Returns the PEM certificate/public-key material backing a public XMLSecurityKey plus a
-     * flag telling whether it is a certificate.
+     * Returns the PEM certificate/public-key material backing an XMLSecurityKey plus a
+     * flag telling whether it is a certificate. A private key yields its public component.
      *
      * Since xmlseclibs 4 the loaded material is kept as a PEM string in `$key->key`
      * (xmlseclibs 3 stored an OpenSSL resource there).
@@ -90,6 +119,18 @@ class KeyHelper
 
         if (!is_string($material) || '' === $material) {
             throw new LightSamlSecurityException('Unable to get key details from XMLSecurityKey.');
+        }
+
+        if (str_contains($material, 'PRIVATE KEY')) {
+            $private = '' === $key->passphrase
+                ? PublicKeyLoader::load($material)
+                : PublicKeyLoader::load($material, $key->passphrase);
+
+            if (!$private instanceof PrivateKey) {
+                throw new LightSamlSecurityException('Unable to get public key from XMLSecurityKey.');
+            }
+
+            return [$private->getPublicKey()->toString('PKCS8'), false];
         }
 
         return [$material, str_contains($material, 'BEGIN CERTIFICATE')];

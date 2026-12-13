@@ -23,8 +23,8 @@ class AlgorithmFilterResolver extends AbstractQueryableResolver
         foreach ($criteriaSet->get(AlgorithmCriteria::class) as $criteria) {
             foreach ($arrCredentials as $credential) {
                 if (
-                    ($credential->getPrivateKey() && $credential->getPrivateKey()->getAlgorith() == $criteria->getAlgorithm())
-                    || ($credential->getPublicKey() && $credential->getPublicKey()->getAlgorith() == $criteria->getAlgorithm())
+                    ($credential->getPrivateKey() && $credential->getPrivateKey()->getAlgorithm() == $criteria->getAlgorithm())
+                    || ($credential->getPublicKey() && $credential->getPublicKey()->getAlgorithm() == $criteria->getAlgorithm())
                 ) {
                     $result[] = $credential;
                 }

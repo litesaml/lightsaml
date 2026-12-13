@@ -45,7 +45,7 @@ class RsaPssKeyTest extends BaseTestCase
         $key->loadKey((string) $private->getPublicKey());
 
         $this->assertSame(1, $key->verifySignature($data, $signature));
-        $this->assertSame(0, $key->verifySignature($data, "\x00" . substr($signature, 1)));
+        $this->assertSame(0, $key->verifySignature($data, substr($signature, 0, -1) . ($signature[-1] ^ "\x01")));
         $this->assertSame(0, $key->verifySignature('tampered', $signature));
     }
 

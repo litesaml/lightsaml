@@ -4,6 +4,48 @@
 All notable changes to this project will be documented in this file.
 <!--- END HEADER -->
 
+## 6.2.0 (2026-12-13)
+
+### Features
+
+* Support robrichards/xmlseclibs 5.0 alongside ^4.0.2 (#135) (#138)
+
+### Bug Fixes
+
+* Wrap signature verification exceptions thrown by xmlseclibs 5 in LightSamlSecurityException (#138)
+* Verify RSA-PSS XML signatures with xmlseclibs 5 (#138)
+
+### Compatibility
+
+No behaviour change: lightsaml sets explicit algorithm allowlists, so the same algorithms are accepted with xmlseclibs 4 and 5. RSA-SHA1 signatures, SHA-1 digests and AES-CBC encrypted assertions are still accepted, RSA-1.5 key transport is still rejected (#138)
+
+## 6.1.1 (2026-12-13)
+
+### Security
+
+* Require robrichards/xmlseclibs ^4.0.2, excluding 4.0.0 which is affected by GHSA-cw72-f8pq-h4pg (#136)
+
+### Bug Fixes
+
+* Decrypt assertions with password-protected private keys again (#136)
+* KeyHelper::castKey() extracts the public key from a private key instead of loading private key material into a public key (#136)
+
+## 6.1.0 (2026-10-17)
+
+### Features
+
+* Add X509Certificate::getPublicKeyType() (#133)
+
+### Bug Fixes
+
+* Stop deriving the key algorithm from the certificate issuer: support RSA certificates issued by an ECDSA CA, reject non-RSA keys with an explicit error, and sign with RSA-SHA256 instead of a weak issuer algorithm in X509FileCredentialStore (#123) (#133)
+
+## 6.0.1 (2026-10-16)
+
+### Security
+
+* Reject signature verification errors in signature readers (GHSA-rm7m-7jq4-gw46) (#129)
+
 ## 6.0.0 (2026-09-09)
 
 ### Breaking Changes

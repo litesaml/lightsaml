@@ -18,6 +18,29 @@ use RobRichards\XMLSecLibs\XMLSecurityKey;
 
 class SignatureXmlReader extends AbstractSignatureReader
 {
+    /**
+     * SignatureMethod algorithms accepted when verifying. Same set as castKeyIfNecessary():
+     * xmlseclibs 5 rejects RSA-SHA1 and RSA-PSS by default, lightsaml keeps accepting them.
+     */
+    public const ALLOWED_SIGNATURE_ALGORITHMS = [
+        XMLSecurityKey::RSA_SHA1,
+        XMLSecurityKey::RSA_SHA256,
+        XMLSecurityKey::RSA_SHA384,
+        XMLSecurityKey::RSA_SHA512,
+        SamlConstants::RSA_PSS,
+    ];
+
+    /**
+     * Reference DigestMethod algorithms accepted when verifying. xmlseclibs 5 rejects SHA-1
+     * by default, lightsaml keeps accepting it.
+     */
+    public const ALLOWED_DIGEST_ALGORITHMS = [
+        XMLSecurityDSig::SHA1,
+        XMLSecurityDSig::SHA256,
+        XMLSecurityDSig::SHA384,
+        XMLSecurityDSig::SHA512,
+    ];
+
     protected ?XMLSecurityDSig $signature = null;
 
     /** @var string[] */
@@ -58,6 +81,10 @@ class SignatureXmlReader extends AbstractSignatureReader
         // Must run before validateReference() because that call detaches sigNode from the document.
         $this->assertNoXmlSignatureWrapping();
 
+        // Explicit allowlists give the same behaviour with xmlseclibs 4 (null = any) and 5 (SHA-2 only).
+        $this->signature->allowedSignatureAlgorithms = static::ALLOWED_SIGNATURE_ALGORITHMS;
+        $this->signature->allowedDigestAlgorithms = static::ALLOWED_DIGEST_ALGORITHMS;
+
         try {
             $this->signature->validateReference();
         } catch (Exception $e) {
@@ -66,7 +93,14 @@ class SignatureXmlReader extends AbstractSignatureReader
 
         $key = $this->castKeyIfNecessary($key);
 
-        if (false == $this->signature->verify($key)) {
+        // xmlseclibs 4 returns 1 (valid), 0 (invalid) or -1 (error); xmlseclibs 5 throws on error.
+        // Anything but 1 must be rejected.
+        try {
+            $result = $this->signature->verify($key);
+        } catch (Exception $e) {
+            throw new LightSamlSecurityException('Unable to verify Signature', $e->getCode(), $e);
+        }
+        if (1 !== $result) {
             throw new LightSamlSecurityException('Unable to verify Signature');
         }
 
