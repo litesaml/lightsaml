@@ -16,8 +16,11 @@ jobs:
       matrix:
         php: [8.4, 8.5]
         xmlseclibs: ['^4.0.2', '^5.0']
+        phpseclib: ['^3.0', '^4.0']
 
-    name: build (PHP ${{ matrix.php }}, xmlseclibs ${{ matrix.xmlseclibs }})
+    name: build (PHP ${{ matrix.php }}, xmlseclibs ${{ matrix.xmlseclibs }}, phpseclib ${{ matrix.phpseclib }})
+    # phpseclib 4 can't be installed until robrichards/xmlseclibs widens its phpseclib ^3.0 constraint (robrichards/xmlseclibs#289).
+    continue-on-error: ${{ matrix.phpseclib == '^4.0' }}
 
     steps:
       - uses: actions/checkout@v4
@@ -32,11 +35,11 @@ jobs:
         uses: actions/cache@v4
         with:
           path: vendor
-          key: ${{ runner.os }}-php${{ matrix.php }}-xmlseclibs${{ matrix.xmlseclibs }}-composer-${{ hashFiles('composer.json') }}
-          restore-keys: ${{ runner.os }}-php${{ matrix.php }}-xmlseclibs${{ matrix.xmlseclibs }}-composer-
+          key: ${{ runner.os }}-php${{ matrix.php }}-xmlseclibs${{ matrix.xmlseclibs }}-phpseclib${{ matrix.phpseclib }}-composer-${{ hashFiles('composer.json') }}
+          restore-keys: ${{ runner.os }}-php${{ matrix.php }}-xmlseclibs${{ matrix.xmlseclibs }}-phpseclib${{ matrix.phpseclib }}-composer-
 
       - name: Install composer dependencies
-        run: composer require --quiet --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --update-with-all-dependencies "robrichards/xmlseclibs:${{ matrix.xmlseclibs }}"
+        run: composer require --quiet --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --update-with-all-dependencies "robrichards/xmlseclibs:${{ matrix.xmlseclibs }}" "phpseclib/phpseclib:${{ matrix.phpseclib }}"
 
       - name: Show installed xmlseclibs and phpseclib
         run: composer show | grep -E '^(phpseclib/phpseclib|robrichards/xmlseclibs) '
