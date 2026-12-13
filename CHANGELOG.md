@@ -4,6 +4,17 @@
 All notable changes to this project will be documented in this file.
 <!--- END HEADER -->
 
+## 6.1.1 (2026-12-13)
+
+### Security
+
+* Require robrichards/xmlseclibs ^4.0.2, excluding 4.0.0 which is affected by GHSA-cw72-f8pq-h4pg (#136)
+
+### Bug Fixes
+
+* Decrypt assertions with password-protected private keys again (#136)
+* KeyHelper::castKey() extracts the public key from a private key instead of loading private key material into a public key (#136)
+
 ## 6.1.0 (2026-10-17)
 
 ### Features
