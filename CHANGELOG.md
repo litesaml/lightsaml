@@ -4,6 +4,31 @@
 All notable changes to this project will be documented in this file.
 <!--- END HEADER -->
 
+## 5.1.2 (2026-12-19)
+
+This release is for projects that need phpseclib 4, which 5.2.x does not support yet (#124). Other projects should use 5.2.2 or later.
+
+### Security
+
+* Require robrichards/xmlseclibs ^3.1.6
+* Reject RSA-1.5 key transport when decrypting (GHSA-39hg-wfcm-v4wv)
+* Reject any DOCTYPE in SAML documents (GHSA-9wcx-p7hr-f935)
+* Compare the assertion Recipient and the message Destination with the own endpoints again: since 5.0.0 both checks accepted any URL (GHSA-82pp-g34w-xv25)
+* Reject XML signatures that do not follow the SAML signature profile: exactly one Reference, to the signed element, with enveloped-signature and canonicalization transforms only (GHSA-r8pf-4g8g-mvmh)
+* Reject assertions whose AudienceRestriction does not include the own entity ID (GHSA-2wxf-v443-pf8r)
+* HTTP-Redirect binding: reject a query with both SAMLRequest and SAMLResponse, or with a repeated signature parameter, so that the signature always covers the parsed message (GHSA-9pqw-3434-5p84)
+* Reject empty or non-Base64 query-string signatures instead of treating them as missing (GHSA-736g-vrj2-rrpj)
+* Verify the assertion signature before storing its ID in the replay store (GHSA-gv35-633j-vcj8)
+
+### Features
+
+* Restore LocationEndpointResolver, DescriptorTypeEndpointResolver, ServiceTypeEndpointResolver, IndexEndpointResolver and CompositeEndpointResolver; CompositeEndpointResolver::createDefault() combines them with BindingEndpointResolver (GHSA-82pp-g34w-xv25)
+
+### Behaviour change
+
+* Assertions encrypted with RSA-1.5 key transport can no longer be decrypted
+* EncryptedElementWriter defaults to RSA-OAEP key transport instead of RSA-1.5
+
 ## 5.1.1 (2026-10-16)
 
 ### Security
