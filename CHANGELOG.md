@@ -4,7 +4,7 @@
 All notable changes to this project will be documented in this file.
 <!--- END HEADER -->
 
-## 4.8.2 (unreleased)
+## 4.8.2 (2026-12-19)
 
 ### Security
 
