@@ -4,7 +4,7 @@
 All notable changes to this project will be documented in this file.
 <!--- END HEADER -->
 
-## 6.2.3 (unreleased)
+## 6.2.3 (2026-12-19)
 
 ### Security
 
