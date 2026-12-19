@@ -6,7 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ## 5.1.2 (2026-12-19)
 
-This release is for projects that need phpseclib 4, which 5.2.x does not support yet (#124). Other projects should use 5.2.2 or later.
+This release is for projects that need phpseclib 4, which 5.2.x does not support yet (#124). Other projects should use 5.2.3 or later.
 
 ### Security
 
