@@ -11,6 +11,7 @@ This release is for projects that need phpseclib 4, which 5.2.x does not support
 ### Security
 
 * Require robrichards/xmlseclibs ^3.1.6
+* Reject assertions whose Issuer is not the Response issuer, or not the IdP the AuthnRequest was sent to: with several trusted IdPs, the session could be attributed to the wrong one (GHSA-gqhq-rqf9-wj67)
 * Reject RSA-1.5 key transport when decrypting (GHSA-39hg-wfcm-v4wv)
 * Reject any DOCTYPE in SAML documents (GHSA-9wcx-p7hr-f935)
 * Compare the assertion Recipient and the message Destination with the own endpoints again: since 5.0.0 both checks accepted any URL (GHSA-82pp-g34w-xv25)
@@ -28,6 +29,7 @@ This release is for projects that need phpseclib 4, which 5.2.x does not support
 
 * Assertions encrypted with RSA-1.5 key transport can no longer be decrypted
 * EncryptedElementWriter defaults to RSA-OAEP key transport instead of RSA-1.5
+* A Response relaying an assertion issued by another IdP is rejected, even if the Response is signed: the SAML Web Browser SSO profile requires the same issuer
 
 ## 5.1.1 (2026-10-16)
 
