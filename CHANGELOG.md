@@ -4,6 +4,16 @@
 All notable changes to this project will be documented in this file.
 <!--- END HEADER -->
 
+## 6.2.3 (unreleased)
+
+### Security
+
+* Reject assertions whose Issuer is not the Response issuer, or not the IdP the AuthnRequest was sent to: with several trusted IdPs, the session could be attributed to the wrong one (GHSA-gqhq-rqf9-wj67)
+
+### Behaviour change
+
+* A Response relaying an assertion issued by another IdP is rejected, even if the Response is signed: the SAML Web Browser SSO profile requires the same issuer
+
 ## 6.2.2 (2026-12-13)
 
 ### Security
