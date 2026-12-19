@@ -28,7 +28,7 @@
     },
     "require": {
         "php": "^8.4",
-        "robrichards/xmlseclibs": "^3.1.5",
+        "robrichards/xmlseclibs": "^3.1.6",
         "psr/http-message": "^2.0",
         "psr/http-factory": "^1.0",
         "psr/event-dispatcher": "^1.0",
@@ -49,5 +49,14 @@
         "test": "vendor/bin/phpunit",
         "phpcs": "vendor/bin/php-cs-fixer --config=phpcs.php check . -vvv",
         "phpstan": "vendor/bin/phpstan analyse --memory-limit 512M --ansi"
+    },
+    "config": {
+        "audit": {
+            "ignore": {
+                "GHSA-9wcx-p7hr-f935": "lightsaml rejects any DOCTYPE",
+                "GHSA-39hg-wfcm-v4wv": "lightsaml rejects RSA-1.5 key transport",
+                "GHSA-7mf5-fjj8-mvjc": "lightsaml rejects XPath transforms before evaluating them"
+            }
+        }
     }
 }

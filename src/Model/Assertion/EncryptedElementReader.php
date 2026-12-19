@@ -18,6 +18,14 @@ use RobRichards\XMLSecLibs\XMLSecurityKey;
 
 class EncryptedElementReader extends EncryptedElement
 {
+    /**
+     * Key transport algorithms accepted when decrypting. RSA-1.5 is rejected (GHSA-39hg-wfcm-v4wv).
+     */
+    public const ALLOWED_KEY_ALGORITHMS = [
+        XMLSecurityKey::RSA_OAEP_MGF1P,
+        XMLSecurityKey::RSA_OAEP,
+    ];
+
     protected XMLSecEnc $xmlEnc;
 
     protected XMLSecurityKey $symmetricKey;
@@ -162,6 +170,10 @@ class EncryptedElementReader extends EncryptedElement
      */
     protected function decryptSymmetricKey(XMLSecurityKey $inputKey): void
     {
+        if (!in_array($this->symmetricKeyInfo->type, static::ALLOWED_KEY_ALGORITHMS, true)) {
+            throw new LightSamlSecurityException(sprintf("Key transport algorithm '%s' is not allowed", $this->symmetricKeyInfo->type));
+        }
+
         $encKey = $this->symmetricKeyInfo->encryptedCtx;
         $this->symmetricKeyInfo->key = $inputKey->key;
 
