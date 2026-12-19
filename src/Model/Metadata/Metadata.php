@@ -27,7 +27,7 @@ abstract class Metadata extends AbstractSamlModel
      */
     public static function fromXML(string $xml, DeserializationContext $context): EntityDescriptor|EntitiesDescriptor
     {
-        $context->getDocument()->loadXML($xml);
+        self::loadDocument($xml, $context);
 
         $node = $context->getDocument()->firstChild;
         while ($node && $node instanceof DOMComment) {

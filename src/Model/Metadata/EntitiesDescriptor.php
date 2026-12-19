@@ -35,7 +35,7 @@ class EntitiesDescriptor extends Metadata
     public static function loadXml(string $xml): self
     {
         $context = new DeserializationContext();
-        $context->getDocument()->loadXML($xml);
+        self::loadDocument($xml, $context);
         $ed = new self();
         $ed->deserialize($context->getDocument(), $context);
 

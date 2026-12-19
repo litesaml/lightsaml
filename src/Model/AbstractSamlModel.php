@@ -13,6 +13,21 @@ use LogicException;
 
 abstract class AbstractSamlModel implements SamlElementInterface
 {
+    /**
+     * Loads the XML into the context document. A DOCTYPE has no use in SAML, and entity references
+     * in ID attributes can bypass signature verification (GHSA-9wcx-p7hr-f935), so it is rejected.
+     *
+     * @throws LightSamlXmlException
+     */
+    protected static function loadDocument(string $xml, DeserializationContext $context): void
+    {
+        $context->getDocument()->loadXML($xml);
+
+        if (null !== $context->getDocument()->doctype) {
+            throw new LightSamlXmlException('DOCTYPE is not allowed in SAML documents');
+        }
+    }
+
     protected function createElement(string $name, ?string $namespace, DOMNode $parent, SerializationContext $context): DOMElement
     {
         if ($namespace) {

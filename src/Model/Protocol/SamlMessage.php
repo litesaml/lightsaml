@@ -42,7 +42,7 @@ abstract class SamlMessage extends AbstractSamlModel
      */
     public static function fromXML(string $xml, DeserializationContext $context): AuthnRequest|LogoutRequest|LogoutResponse|Response|SamlMessage
     {
-        $context->getDocument()->loadXML($xml);
+        self::loadDocument($xml, $context);
 
         $node = $context->getDocument()->firstChild;
         while ($node && $node instanceof DOMComment) {

@@ -103,6 +103,11 @@ class SignatureXmlReader extends AbstractSignatureReader
         }
 
         $doc = $sigNode->ownerDocument;
+        // Entity references in ID attributes are invisible to the XPath lookups below (GHSA-9wcx-p7hr-f935).
+        if (null !== $doc->doctype) {
+            throw new LightSamlSecurityException('DOCTYPE is not allowed in a signed document');
+        }
+
         $xpath = new DOMXPath($doc);
         $xpath->registerNamespace('ds', XMLSecurityDSig::XMLDSIGNS);
 
