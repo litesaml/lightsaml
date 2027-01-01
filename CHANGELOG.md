@@ -4,6 +4,17 @@
 All notable changes to this project will be documented in this file.
 <!--- END HEADER -->
 
+## 6.3.0 (2027-01-01)
+
+### Bug Fixes
+
+* Sign `EntitiesDescriptor` after its entities are added, so the signature of a generated federation covers them and validates
+* `LogoutRequest::getNameID()` no longer throws on a received request that has no `NameID` (valid when the subject is given as an `EncryptedID` or `BaseID`)
+
+### Behaviour change
+
+* `LogoutRequest::getNameID()` now returns `?NameID` (null when the element is missing) instead of `NameID`
+
 ## 6.2.5 (2027-01-01)
 
 ### Security
