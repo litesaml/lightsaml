@@ -4,6 +4,12 @@
 All notable changes to this project will be documented in this file.
 <!--- END HEADER -->
 
+## 5.1.3 (2027-01-01)
+
+### Security
+
+* Reject XML namespace prefix rebinding in XPath lookups: `DOMXPath::query()` resolved prefixes against the message, so redeclaring `ds` on a `ds:Signature` let a forged assertion be accepted (authentication bypass / account takeover), and redeclaring `saml` on a signed element hid children such as `AudienceRestriction`. Pass `registerNodeNS=false` at every lookup, and require that the element xmlseclibs verified is the one carrying the signature (GHSA-qc8x-xvmf-gxq5)
+
 ## 5.1.2 (2026-12-19)
 
 This release is for projects that need phpseclib 4, which 5.2.x does not support yet (#124). Other projects should use 5.2.3 or later.
