@@ -1,0 +1,36 @@
+[changelog]
+header = """
+<!--- BEGIN HEADER -->
+# Changelog
+
+All notable changes to this project will be documented in this file.
+<!--- END HEADER -->
+"""
+body = """
+## {{ version }} ({{ timestamp | date(format="%Y-%m-%d") }})
+
+{% for group, commits in commits | group_by(attribute="group") %}\
+### {{ group | striptags | trim }}
+
+{% for commit in commits %}\
+* {% if commit.breaking %}{{ commit.breaking_description | upper_first }}{% else %}{{ commit.message | upper_first }}{% endif %}
+{% endfor %}
+{% endfor %}"""
+trim = false
+
+[git]
+conventional_commits = true
+filter_unconventional = true
+protect_breaking_commits = true
+tag_pattern = "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+commit_preprocessors = [
+  { pattern = '\(#([0-9]+)\)', replace = "([#${1}](https://github.com/litesaml/lightsaml/pull/${1}))" },
+]
+commit_parsers = [
+  { message = "^chore\\(release\\)", skip = true },
+  { field = "breaking", pattern = "true", group = "<!-- 0 -->Breaking Changes" },
+  { message = "^feat", group = "<!-- 1 -->Features" },
+  { message = "^fix", group = "<!-- 2 -->Bug Fixes" },
+  { message = "^perf", group = "<!-- 3 -->Performance" },
+  { message = ".*", skip = true },
+]
