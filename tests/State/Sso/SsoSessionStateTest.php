@@ -138,4 +138,15 @@ class SsoSessionStateTest extends BaseTestCase
         $this->assertEquals($state->getSessionIndex(), $other->getSessionIndex());
         $this->assertEquals($state->getParameters()->all(), $other->getParameters()->all());
     }
+
+    public function test_unserializes_state_stored_with_missing_values(): void
+    {
+        // Same data as stored by 4.x for a session without NameID Format and SessionIndex
+        $state = new SsoSessionState();
+        $state->__unserialize(['idp', 'sp', 'name-id', null, null, null, null, null, [], new ParameterBag()]);
+
+        $this->assertSame('name-id', $state->getNameId());
+        $this->assertSame('', $state->getNameIdFormat());
+        $this->assertSame('', $state->getSessionIndex());
+    }
 }
