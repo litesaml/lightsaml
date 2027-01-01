@@ -4,7 +4,7 @@
 All notable changes to this project will be documented in this file.
 <!--- END HEADER -->
 
-## 4.9.0 (unreleased)
+## 4.9.0 (2027-01-01)
 
 ### Security
 
