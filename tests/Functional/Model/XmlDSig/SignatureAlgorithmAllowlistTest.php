@@ -17,8 +17,10 @@ use LightSaml\Model\Protocol\Response;
 use LightSaml\Model\XmlDSig\SignatureWriter;
 use LightSaml\Model\XmlDSig\SignatureXmlReader;
 use LightSaml\SamlConstants;
-use phpseclib3\Crypt\PublicKeyLoader;
-use phpseclib3\Crypt\RSA;
+use phpseclib3\Crypt\PublicKeyLoader as PublicKeyLoader3;
+use phpseclib3\Crypt\RSA as RSA3;
+use phpseclib4\Crypt\PublicKeyLoader as PublicKeyLoader4;
+use phpseclib4\Crypt\RSA as RSA4;
 use RobRichards\XMLSecLibs\XMLSecurityDSig;
 use RobRichards\XMLSecLibs\XMLSecurityKey;
 use Tests\BaseTestCase;
@@ -102,10 +104,15 @@ class SignatureAlgorithmAllowlistTest extends BaseTestCase
 
         $signedInfo = $xp->query('//ds:SignedInfo')->item(0)->C14N(true, false);
 
-        /** @var RSA $key */
-        $key = PublicKeyLoader::load(file_get_contents(__DIR__ . '/../../../resources/web_saml.key'));
+        // phpseclib 3 and 4 share this API but differ in root namespace.
+        $isPhpseclib4 = class_exists(RSA4::class);
+        $loaderClass = $isPhpseclib4 ? PublicKeyLoader4::class : PublicKeyLoader3::class;
+        $rsaClass = $isPhpseclib4 ? RSA4::class : RSA3::class;
+
+        /** @var RSA3|RSA4 $key */
+        $key = $loaderClass::load(file_get_contents(__DIR__ . '/../../../resources/web_saml.key'));
         $signature = $key
-            ->withPadding(RSA::SIGNATURE_PSS)
+            ->withPadding($rsaClass::SIGNATURE_PSS)
             ->withHash('sha256')
             ->withMGFHash('sha256')
             ->withSaltLength(32)
