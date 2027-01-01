@@ -1,3 +1,4 @@
+* text=auto eol=lf
 /.gitattributes export-ignore
 /.github/ export-ignore
 /.gitignore export-ignore
@@ -10,5 +11,6 @@
 /Makefile export-ignore
 /phpstan.neon.dist export-ignore
 /phpunit.xml export-ignore
+/cliff.toml export-ignore
 /rector.php export-ignore
 /phpcs.php export-ignore
