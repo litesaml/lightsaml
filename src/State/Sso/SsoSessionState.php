@@ -72,9 +72,12 @@ class SsoSessionState
         return $this->nameIdFormat;
     }
 
-    public function setNameIdFormat(string $nameIdFormat): static
+    /**
+     * @param string|null $nameIdFormat Optional in SAML: null is stored as an empty string
+     */
+    public function setNameIdFormat(?string $nameIdFormat): static
     {
-        $this->nameIdFormat = $nameIdFormat;
+        $this->nameIdFormat = $nameIdFormat ?? '';
 
         return $this;
     }
@@ -84,9 +87,12 @@ class SsoSessionState
         return $this->sessionIndex;
     }
 
-    public function setSessionIndex(string $sessionIndex): static
+    /**
+     * @param string|null $sessionIndex Optional in SAML: null is stored as an empty string
+     */
+    public function setSessionIndex(?string $sessionIndex): static
     {
-        $this->sessionIndex = $sessionIndex;
+        $this->sessionIndex = $sessionIndex ?? '';
 
         return $this;
     }
@@ -209,7 +215,13 @@ class SsoSessionState
         // older data which does not include all properties.
         $data = array_merge($data, array_fill(0, 5, null));
 
-        [$this->idpEntityId, $this->spEntityId, $this->nameId, $this->nameIdFormat, $this->sessionIndex, $this->sessionInstant, $this->firstAuthOn, $this->lastAuthOn, $options, $this->parameters] = $data;
+        [$this->idpEntityId, $spEntityId, $nameId, $nameIdFormat, $sessionIndex, $this->sessionInstant, $this->firstAuthOn, $this->lastAuthOn, $options, $this->parameters] = $data;
+
+        // states stored by 4.x can have null values
+        $this->spEntityId = $spEntityId ?? '';
+        $this->nameId = $nameId ?? '';
+        $this->nameIdFormat = $nameIdFormat ?? '';
+        $this->sessionIndex = $sessionIndex ?? '';
 
         // if deserialized from old format, set old options to new parameters
         if ($options && 0 == $this->parameters->count()) {
