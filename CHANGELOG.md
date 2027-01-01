@@ -4,6 +4,67 @@
 All notable changes to this project will be documented in this file.
 <!--- END HEADER -->
 
+## 6.3.1 (2027-01-01)
+
+### Bug Fixes
+
+* Republish the changes of 6.3.0 and require xmlseclibs ^5.0.3, both missing from the 6.3.0 Packagist package ([#145](https://github.com/litesaml/lightsaml/pull/145))
+
+## 6.3.0 (2027-01-01)
+
+> **Do not use 6.3.0 from Packagist, use 6.3.1 or later.** The Packagist package was built from an earlier commit than the 6.3.0 tag: it has none of the changes below, and it lacks the `robrichards/xmlseclibs` ^5.0.3 requirement of 6.2.5, so versions affected by PKSA-8t27-w1tz-x58n can be installed.
+
+### Bug Fixes
+
+* Sign `EntitiesDescriptor` after its entities are added, so the signature of a generated federation covers them and validates
+* `LogoutRequest::getNameID()` no longer throws on a received request that has no `NameID` (valid when the subject is given as an `EncryptedID` or `BaseID`)
+
+### Behaviour change
+
+* `LogoutRequest::getNameID()` now returns `?NameID` (null when the element is missing) instead of `NameID`
+
+## 6.2.5 (2027-01-01)
+
+### Security
+
+* Require `robrichards/xmlseclibs` ^5.0.3: versions >= 4.0.0, < 5.0.3 are affected by an unauthenticated CPU-exhaustion denial of service via an oversized RSAKeyValue modulus/exponent (PKSA-8t27-w1tz-x58n), fixed in 5.0.3
+
+## 6.2.4 (2027-01-01)
+
+### Security
+
+* Reject XML namespace prefix rebinding in XPath lookups: `DOMXPath::query()` resolved prefixes against the message, so redeclaring `ds` on a `ds:Signature` let a forged assertion be accepted (authentication bypass / account takeover), and redeclaring `saml` on a signed element hid children such as `AudienceRestriction`. Pass `registerNodeNS=false` at every lookup, and require that the element xmlseclibs verified is the one carrying the signature (GHSA-qc8x-xvmf-gxq5)
+
+## 6.2.3 (2026-12-19)
+
+### Security
+
+* Reject assertions whose Issuer is not the Response issuer, or not the IdP the AuthnRequest was sent to: with several trusted IdPs, the session could be attributed to the wrong one (GHSA-gqhq-rqf9-wj67)
+
+### Behaviour change
+
+* A Response relaying an assertion issued by another IdP is rejected, even if the Response is signed: the SAML Web Browser SSO profile requires the same issuer
+
+## 6.2.2 (2026-12-13)
+
+### Security
+
+* Compare the assertion Recipient and the message Destination with the own endpoints again: since 5.0.0 both checks accepted any URL (GHSA-82pp-g34w-xv25)
+
+### Features
+
+* Restore LocationEndpointResolver, DescriptorTypeEndpointResolver, ServiceTypeEndpointResolver, IndexEndpointResolver and CompositeEndpointResolver; CompositeEndpointResolver::createDefault() combines them with BindingEndpointResolver (GHSA-82pp-g34w-xv25)
+
+## 6.2.1 (2026-12-13)
+
+### Security
+
+* Reject XML signatures that do not follow the SAML signature profile: exactly one Reference, to the signed element, with enveloped-signature and canonicalization transforms only (GHSA-r8pf-4g8g-mvmh)
+* Reject assertions whose AudienceRestriction does not include the own entity ID (GHSA-2wxf-v443-pf8r)
+* HTTP-Redirect binding: reject a query with both SAMLRequest and SAMLResponse, or with a repeated signature parameter, so that the signature always covers the parsed message (GHSA-9pqw-3434-5p84)
+* Reject empty or non-Base64 query-string signatures instead of treating them as missing (GHSA-736g-vrj2-rrpj)
+* Verify the assertion signature before storing its ID in the replay store (GHSA-gv35-633j-vcj8)
+
 ## 6.2.0 (2026-12-13)
 
 ### Features

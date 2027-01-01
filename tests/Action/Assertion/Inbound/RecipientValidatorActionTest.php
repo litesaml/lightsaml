@@ -128,9 +128,7 @@ class RecipientValidatorActionTest extends BaseTestCase
 
         $endpointResolver->expects($this->once())
             ->method('resolve')
-            ->willReturnCallback(function (): array {
-                return [$this->getEndpointReferenceMock(new AssertionConsumerService())];
-            });
+            ->willReturnCallback(fn (CriteriaSet $criteriaSet): array => [$this->getEndpointReferenceMatching($criteriaSet)]);
 
         $action->execute($assertionContext);
     }

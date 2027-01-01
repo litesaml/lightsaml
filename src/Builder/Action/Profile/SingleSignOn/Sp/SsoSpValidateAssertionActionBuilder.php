@@ -5,6 +5,7 @@ namespace LightSaml\Builder\Action\Profile\SingleSignOn\Sp;
 use LightSaml\Action\Assertion\Inbound\AssertionIssuerFormatValidatorAction;
 use LightSaml\Action\Assertion\Inbound\AssertionSignatureValidatorAction;
 use LightSaml\Action\Assertion\Inbound\AssertionValidatorAction;
+use LightSaml\Action\Assertion\Inbound\AudienceValidatorAction;
 use LightSaml\Action\Assertion\Inbound\InResponseToValidatorAction;
 use LightSaml\Action\Assertion\Inbound\KnownAssertionIssuerAction;
 use LightSaml\Action\Assertion\Inbound\RecipientValidatorAction;
@@ -37,9 +38,8 @@ class SsoSpValidateAssertionActionBuilder extends AbstractProfileActionBuilder
             $this->buildContainer->getSystemContainer()->getLogger(),
             $this->buildContainer->getServiceContainer()->getEndpointResolver()
         ));
-        $this->add(new RepeatedIdValidatorAction(
-            $this->buildContainer->getSystemContainer()->getLogger(),
-            $this->buildContainer->getStoreContainer()->getIdStateStore()
+        $this->add(new AudienceValidatorAction(
+            $this->buildContainer->getSystemContainer()->getLogger()
         ));
         $this->add(new TimeValidatorAction(
             $this->buildContainer->getSystemContainer()->getLogger(),
@@ -47,10 +47,16 @@ class SsoSpValidateAssertionActionBuilder extends AbstractProfileActionBuilder
             $this->buildContainer->getSystemContainer()->getTimeProvider(),
             120
         ));
+        // Verify the signature before any action that writes state: RepeatedIdValidatorAction stores
+        // the assertion ID, so it must only see authenticated assertions (GHSA-gv35-633j-vcj8).
         $this->add(new AssertionSignatureValidatorAction(
             $this->buildContainer->getSystemContainer()->getLogger(),
             $this->buildContainer->getServiceContainer()->getSignatureValidator(),
             true
+        ));
+        $this->add(new RepeatedIdValidatorAction(
+            $this->buildContainer->getSystemContainer()->getLogger(),
+            $this->buildContainer->getStoreContainer()->getIdStateStore()
         ));
     }
 }

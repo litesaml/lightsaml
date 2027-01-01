@@ -217,9 +217,10 @@ class EntitiesDescriptor extends Metadata
 
         $this->attributesToXml(['validUntil', 'cacheDuration', 'ID', 'Name'], $result);
 
-        $this->singleElementsToXml(['Signature'], $result, $context);
-
         $this->manyElementsToXml($this->getAllItems(), $result, $context);
+
+        // must be last in order signature to include them all
+        $this->singleElementsToXml(['Signature'], $result, $context);
     }
 
     public function deserialize(DOMNode $node, DeserializationContext $context): void

@@ -32,7 +32,7 @@ class DestinationValidatorResponseActionTest extends BaseTestCase
                 $criteria = $arr[0];
                 $this->assertEquals(AssertionConsumerService::class, $criteria->getServiceType());
 
-                return [1];
+                return [$this->getEndpointReferenceMatching($criteriaSet)];
             });
 
         $action->execute($context);

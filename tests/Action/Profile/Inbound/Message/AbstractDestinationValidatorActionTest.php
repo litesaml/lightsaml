@@ -59,7 +59,7 @@ class AbstractDestinationValidatorActionTest extends BaseTestCase
                 $this->isInstanceOf(CriteriaSet::class),
                 $this->isType('array')
             )
-            ->willReturn([1]);
+            ->willReturnCallback(fn (CriteriaSet $criteriaSet): array => [$this->getEndpointReferenceMatching($criteriaSet)]);
 
         $action->execute($context);
     }
@@ -101,7 +101,7 @@ class AbstractDestinationValidatorActionTest extends BaseTestCase
                 $this->assertInstanceOf(DescriptorTypeCriteria::class, $criteria);
                 $this->assertEquals($descriptorType, $criteria->getDescriptorType());
 
-                return [1];
+                return [$this->getEndpointReferenceMatching($criteriaSet)];
             });
 
         $action->execute($context);

@@ -74,7 +74,7 @@ class KeyDescriptor extends AbstractSamlModel
 
         $this->attributesFromXml($node, ['use']);
 
-        $list = $context->getXpath()->query('./ds:KeyInfo/ds:X509Data/ds:X509Certificate', $node);
+        $list = $context->getXpath()->query('./ds:KeyInfo/ds:X509Data/ds:X509Certificate', $node, false);
         if (1 != $list->length) {
             throw new LightSamlXmlException('Missing X509Certificate node');
         }
