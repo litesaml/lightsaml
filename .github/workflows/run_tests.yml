@@ -8,7 +8,8 @@ on:
   pull_request:
 
 jobs:
-  build:
+  matrix:
+    name: PHP ${{ matrix.php }}, Symfony ${{ matrix.symfony }}
     runs-on: ubuntu-latest
 
     strategy:
@@ -16,29 +17,38 @@ jobs:
       matrix:
         php: [8.3, 8.4, 8.5]
         symfony: [6.*, 7.*, 8.*]
-        xmlseclibs: ['^5.0.3']
         exclude:
           # symfony 8 requires PHP 8.4
           - php: 8.3
             symfony: 8.*
 
-    name: build (PHP ${{ matrix.php }}, symfony ${{ matrix.symfony }}, xmlseclibs ${{ matrix.xmlseclibs }})
-
     steps:
-      - uses: actions/checkout@v1
+      - uses: actions/checkout@v4
 
       - name: Set PHP version
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
+          coverage: none
 
       - name: Install composer dependencies
         run: |
-          composer require symfony/http-foundation:${{ matrix.symfony }} "robrichards/xmlseclibs:${{ matrix.xmlseclibs }}" --no-update
-          composer install --quiet --no-ansi --no-interaction --no-scripts --no-suggest --no-progress --prefer-dist
+          composer require "symfony/http-foundation:${{ matrix.symfony }}" --no-update
+          composer install --quiet --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
 
       - name: Show installed xmlseclibs and phpseclib
         run: composer show | grep -E '^(phpseclib/phpseclib|robrichards/xmlseclibs) '
 
       - name: Run tests
         run: composer test
+
+  # Required by the branch ruleset: its name does not change with the matrix
+  tests:
+    name: Tests
+    if: always()
+    needs: matrix
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check that the whole matrix passed
+        run: '[ "${{ needs.matrix.result }}" = success ]'
