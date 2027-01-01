@@ -4,6 +4,12 @@
 All notable changes to this project will be documented in this file.
 <!--- END HEADER -->
 
+## 6.3.1 (2027-01-01)
+
+### Bug Fixes
+
+* Republish the changes of 6.3.0 and require xmlseclibs ^5.0.3, both missing from the 6.3.0 Packagist package ([#145](https://github.com/litesaml/lightsaml/pull/145))
+
 ## 6.3.0 (2027-01-01)
 
 > **Do not use 6.3.0 from Packagist, use 6.3.1 or later.** The Packagist package was built from an earlier commit than the 6.3.0 tag: it has none of the changes below, and it lacks the `robrichards/xmlseclibs` ^5.0.3 requirement of 6.2.5, so versions affected by PKSA-8t27-w1tz-x58n can be installed.
