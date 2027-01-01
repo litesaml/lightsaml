@@ -4,6 +4,12 @@
 All notable changes to this project will be documented in this file.
 <!--- END HEADER -->
 
+## 5.1.4 (2027-01-01)
+
+### Bug Fixes
+
+* Accept assertions without SessionIndex or NameID Format in SessionProcessor ([#154](https://github.com/litesaml/lightsaml/pull/154))
+
 ## 5.1.3 (2027-01-01)
 
 ### Security
