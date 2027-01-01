@@ -3,10 +3,12 @@
 namespace Tests\Model\Protocol;
 
 use DateTime;
+use LightSaml\Context\Model\DeserializationContext;
 use LightSaml\Context\Model\SerializationContext;
 use LightSaml\Model\Assertion\Issuer;
 use LightSaml\Model\Assertion\NameID;
 use LightSaml\Model\Protocol\LogoutRequest;
+use LightSaml\Model\Protocol\SamlMessage;
 use LightSaml\SamlConstants;
 use Tests\BaseTestCase;
 
@@ -46,5 +48,16 @@ EOT;
         $expectedXml = trim(str_replace("\r", '', $expectedXml));
 
         $this->assertEquals($expectedXml, $xml);
+    }
+
+    public function test_name_id_is_null_when_missing(): void
+    {
+        $xml = '<samlp:LogoutRequest xmlns:samlp="urn:oasis:names:tc:SAML:2.0:protocol" xmlns:saml="urn:oasis:names:tc:SAML:2.0:assertion"'
+            . ' ID="request-id" Version="2.0" IssueInstant="2013-12-08T17:08:35Z"><saml:Issuer>the-issuer</saml:Issuer></samlp:LogoutRequest>';
+
+        $request = SamlMessage::fromXML($xml, new DeserializationContext());
+
+        $this->assertInstanceOf(LogoutRequest::class, $request);
+        $this->assertNull($request->getNameID());
     }
 }

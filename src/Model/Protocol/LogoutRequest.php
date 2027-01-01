@@ -16,7 +16,7 @@ class LogoutRequest extends AbstractRequest
 
     protected ?int $notOnOrAfter = null;
 
-    protected NameID $nameID;
+    protected ?NameID $nameID = null;
 
     protected ?string $sessionIndex = null;
 
@@ -27,7 +27,10 @@ class LogoutRequest extends AbstractRequest
         return $this;
     }
 
-    public function getNameID(): NameID
+    /**
+     * Null when the request has no NameID: it may identify the subject with an EncryptedID or a BaseID.
+     */
+    public function getNameID(): ?NameID
     {
         return $this->nameID;
     }
