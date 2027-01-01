@@ -4,6 +4,12 @@
 All notable changes to this project will be documented in this file.
 <!--- END HEADER -->
 
+## 5.2.5 (unreleased)
+
+### Security
+
+* Require `robrichards/xmlseclibs` ^5.0.3: versions >= 4.0.0, < 5.0.3 are affected by an unauthenticated CPU-exhaustion denial of service via an oversized RSAKeyValue modulus/exponent (PKSA-8t27-w1tz-x58n), fixed in 5.0.3
+
 ## 5.2.4 (2027-01-01)
 
 ### Security
