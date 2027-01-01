@@ -4,7 +4,7 @@
 All notable changes to this project will be documented in this file.
 <!--- END HEADER -->
 
-## 5.2.5 (unreleased)
+## 5.2.5 (2027-01-01)
 
 ### Security
 
