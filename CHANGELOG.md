@@ -6,6 +6,8 @@ All notable changes to this project will be documented in this file.
 
 ## 6.3.0 (2027-01-01)
 
+> **Do not use 6.3.0 from Packagist, use 6.3.1 or later.** The Packagist package was built from an earlier commit than the 6.3.0 tag: it has none of the changes below, and it lacks the `robrichards/xmlseclibs` ^5.0.3 requirement of 6.2.5, so versions affected by PKSA-8t27-w1tz-x58n can be installed.
+
 ### Bug Fixes
 
 * Sign `EntitiesDescriptor` after its entities are added, so the signature of a generated federation covers them and validates
