@@ -75,7 +75,7 @@ class EncryptedElementReader extends EncryptedElement
 
     public function deserialize(DOMNode $node, DeserializationContext $context)
     {
-        $list = $context->getXpath()->query('xenc:EncryptedData', $node);
+        $list = $context->getXpath()->query('xenc:EncryptedData', $node, false);
         if (0 == $list->length) {
             throw new LightSamlXmlException('Missing encrypted data in <saml:EncryptedAssertion>');
         }
