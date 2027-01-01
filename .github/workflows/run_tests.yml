@@ -8,7 +8,8 @@ on:
   pull_request:
 
 jobs:
-  build:
+  matrix:
+    name: PHP ${{ matrix.php }}
     runs-on: ubuntu-latest
 
     strategy:
@@ -25,15 +26,19 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
 
-      - name: Cache Composer dependencies
-        uses: actions/cache@v4
-        with:
-          path: vendor
-          key: ${{ runner.os }}-composer-${{ hashFiles('composer.lock') }}
-          restore-keys: ${{ runner.os }}-composer-
-
       - name: Install composer dependencies
         run: composer install --quiet --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
 
       - name: Run tests
         run: composer test
+
+  # Required by the branch ruleset: its name does not change with the matrix
+  tests:
+    name: Tests
+    if: always()
+    needs: matrix
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check that the whole matrix passed
+        run: '[ "${{ needs.matrix.result }}" = success ]'
