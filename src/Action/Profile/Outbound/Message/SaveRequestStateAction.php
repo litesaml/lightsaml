@@ -41,8 +41,8 @@ class SaveRequestStateAction extends AbstractProfileAction
 
         if ($message instanceof LogoutRequest) {
             $state->getParameters()->add([
-                RequestStateParameters::NAME_ID => $message->getNameID()->getValue(),
-                RequestStateParameters::NAME_ID_FORMAT => $message->getNameID()->getFormat(),
+                RequestStateParameters::NAME_ID => $message->getNameID()?->getValue(),
+                RequestStateParameters::NAME_ID_FORMAT => $message->getNameID()?->getFormat(),
                 RequestStateParameters::SESSION_INDEX => $message->getSessionIndex(),
             ]);
         }
