@@ -27,4 +27,8 @@ For a breaking change, add `!` after the type (`feat!: ...`) and, when merging, 
 
 ## How to release (maintainers)
 
-Run the [Release](https://github.com/litesaml/lightsaml/actions/workflows/release.yml) workflow on `master`. It computes the version, updates `CHANGELOG.md`, and publishes the tag and the GitHub release.
+Run the [Release](https://github.com/litesaml/lightsaml/actions/workflows/release.yml) workflow on `master`, or on a maintenance branch (`5.x`, `5.1.x` or `4.x`). It computes the version, updates `CHANGELOG.md`, and publishes the tag and the GitHub release.
+
+A maintenance branch only publishes versions of its own line: a breaking change is refused, and so is a feature on `5.1.x`.
+
+Never move or recreate a published tag: Packagist keeps the first version it saw. Publish a new version instead.

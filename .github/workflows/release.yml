@@ -15,7 +15,7 @@ defaults:
 
 jobs:
   release:
-    if: github.ref == 'refs/heads/master'
+    if: github.ref == 'refs/heads/master' || (github.ref_type == 'branch' && endsWith(github.ref_name, '.x'))
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          # Lets the release commit bypass the master ruleset. Falls back to GITHUB_TOKEN when not set.
+          # Lets the release commit bypass the branch ruleset. Falls back to GITHUB_TOKEN when not set.
           ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
 
       - name: Check that CI passed
@@ -49,12 +49,22 @@ jobs:
         run: |
           cliff() {
             docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp \
-              -v "$PWD:/app" -w /app orhunp/git-cliff:2.14.2 "$@"
+              -v "$PWD:/app" -w /app orhunp/git-cliff:2.14.2 --use-branch-tags "$@"
           }
 
           last=$(git describe --tags --abbrev=0)
           version=$(cliff --bumped-version)
           [ "$version" != "$last" ] || { echo "::error::Nothing to release since $last"; exit 1; }
+
+          # A maintenance branch only publishes versions of its own line: 5.1.x -> 5.1.*, 5.x -> 5.*
+          if [ "$GITHUB_REF_NAME" != master ] && [[ "$version" != "${GITHUB_REF_NAME%x}"* ]]; then
+            echo "::error::$version cannot be released from $GITHUB_REF_NAME"
+            exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/$version" > /dev/null; then
+            echo "::error::Tag $version already exists"
+            exit 1
+          fi
 
           notes="$RUNNER_TEMP/notes.md"
           cliff --unreleased --bump --strip header | tail -n +3 > "$notes"
@@ -72,6 +82,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore(release): $VERSION" CHANGELOG.md
-          git push origin HEAD:master
-          gh release create "$VERSION" --title "$VERSION" \
+          git push origin "HEAD:$GITHUB_REF_NAME"
+          latest=false
+          [ "$GITHUB_REF_NAME" != master ] || latest=true
+          gh release create "$VERSION" --title "$VERSION" --latest="$latest" \
             --target "$(git rev-parse HEAD)" --notes-file "$RUNNER_TEMP/notes.md"
