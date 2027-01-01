@@ -4,6 +4,16 @@
 All notable changes to this project will be documented in this file.
 <!--- END HEADER -->
 
+## 4.9.0 (unreleased)
+
+### Security
+
+* Require `robrichards/xmlseclibs` ^5.0.3: versions >= 4.0.0, < 5.0.3 are affected by an unauthenticated CPU-exhaustion denial of service via an oversized RSAKeyValue modulus/exponent (PKSA-8t27-w1tz-x58n), fixed in 5.0.3
+
+### Behaviour change
+
+* Drop support for PHP 8.1 and 8.2: `robrichards/xmlseclibs` ^5.0.3 (the first release without PKSA-8t27-w1tz-x58n) requires PHP 8.3
+
 ## 4.8.3 (2027-01-01)
 
 ### Security
