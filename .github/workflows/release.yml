@@ -1,0 +1,77 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency: release
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          # Lets the release commit bypass the master ruleset. Falls back to GITHUB_TOKEN when not set.
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
+
+      - name: Check that CI passed
+        run: |
+          ok=$(gh run list --commit "$GITHUB_SHA" --event push --json conclusion \
+            --jq 'length >= 2 and all(.[]; .conclusion == "success")')
+          [ "$ok" = true ] || { echo "::error::CI is not green on $GITHUB_SHA"; exit 1; }
+
+      - name: Check commit messages
+        run: |
+          last=$(git describe --tags --abbrev=0)
+          types='feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert'
+          invalid=$(git log --no-merges --format='- %h %s' "$last..HEAD" \
+            | grep -vE "^- [0-9a-f]+ ($types)(\([^)]+\))?!?: " || true)
+          if [ -n "$invalid" ]; then
+            echo "::error::Some commits do not follow Conventional Commits and would be missing from the changelog"
+            echo "$invalid"
+            exit 1
+          fi
+
+      - name: Generate changelog
+        run: |
+          cliff() {
+            docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp \
+              -v "$PWD:/app" -w /app orhunp/git-cliff:2.14.2 "$@"
+          }
+
+          last=$(git describe --tags --abbrev=0)
+          version=$(cliff --bumped-version)
+          [ "$version" != "$last" ] || { echo "::error::Nothing to release since $last"; exit 1; }
+
+          notes="$RUNNER_TEMP/notes.md"
+          cliff --unreleased --bump --strip header | tail -n +3 > "$notes"
+          printf '\n**Full Changelog**: https://github.com/%s/compare/%s...%s\n' \
+            "$GITHUB_REPOSITORY" "$last" "$version" >> "$notes"
+
+          cliff --unreleased --bump --prepend CHANGELOG.md
+          cat -s CHANGELOG.md > "$RUNNER_TEMP/changelog.md"
+          cp "$RUNNER_TEMP/changelog.md" CHANGELOG.md
+
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Commit and publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(release): $VERSION" CHANGELOG.md
+          git push origin HEAD:master
+          gh release create "$VERSION" --title "$VERSION" \
+            --target "$(git rev-parse HEAD)" --notes-file "$RUNNER_TEMP/notes.md"
