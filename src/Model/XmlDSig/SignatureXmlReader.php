@@ -95,11 +95,19 @@ class SignatureXmlReader extends AbstractSignatureReader
             // Must run before validateReference() because that call detaches sigNode from the document.
             $this->assertNoXmlSignatureWrapping();
 
+            // Capture the element that carries the signature before validateReference() can detach it.
+            $signedElement = $this->signature->sigNode->parentNode;
+
             try {
                 $this->signature->validateReference();
             } catch (Exception $e) {
                 throw new LightSamlSecurityException('Digest validation failed', $e->getCode(), $e);
             }
+
+            // validateReference() recorded the reference targets it checked. Require that the element
+            // xmlseclibs digested is the element that carries this signature, independently of any
+            // XPath prefix resolution (GHSA-qc8x-xvmf-gxq5).
+            $this->assertSignedElementWasVerified($signedElement);
 
             $this->referenceValidated = true;
         }
@@ -118,6 +126,36 @@ class SignatureXmlReader extends AbstractSignatureReader
         }
 
         return true;
+    }
+
+    /**
+     * Require that the element xmlseclibs actually digested - recorded in getValidatedNodes() by
+     * reference target, by node identity - is the element that carries this signature. Defends
+     * against a redeclared namespace prefix making LightSAML and xmlseclibs read different SignedInfo
+     * elements (GHSA-qc8x-xvmf-gxq5).
+     *
+     * @throws LightSamlSecurityException
+     */
+    private function assertSignedElementWasVerified(?DOMNode $signedElement): void
+    {
+        if (!$signedElement instanceof DOMElement) {
+            throw new LightSamlSecurityException('Signed element could not be determined');
+        }
+
+        $validatedNodes = $this->signature->getValidatedNodes();
+        if (!is_array($validatedNodes)) {
+            throw new LightSamlSecurityException('Signature reference was not validated');
+        }
+
+        foreach ($validatedNodes as $validatedNode) {
+            if ($validatedNode instanceof DOMNode && $validatedNode->isSameNode($signedElement)) {
+                return;
+            }
+        }
+
+        throw new LightSamlSecurityException(
+            'The verified signature does not cover the element that carries it: XML Signature Wrapping attack detected'
+        );
     }
 
     /**
@@ -142,7 +180,7 @@ class SignatureXmlReader extends AbstractSignatureReader
 
         // SAML signature profile (SAMLSig 5.4.2): a single Reference, to the ID of the signed element.
         // Anything else may digest a different (or no) part of the document (GHSA-r8pf-4g8g-mvmh).
-        $refs = $xpath->query('./ds:SignedInfo/ds:Reference', $sigNode);
+        $refs = $xpath->query('./ds:SignedInfo/ds:Reference', $sigNode, false);
         if (!$refs || $refs->length !== 1) {
             throw new LightSamlSecurityException(sprintf(
                 'Signature must contain exactly one Reference, found %d',
@@ -194,7 +232,7 @@ class SignatureXmlReader extends AbstractSignatureReader
             foreach ($this->signature->idKeys as $idKey) {
                 $iDlist .= ' or @' . $idKey . '="' . $id . '"';
             }
-            $matches = $xpath->query('//*[' . $iDlist . ']');
+            $matches = $xpath->query('//*[' . $iDlist . ']', null, false);
             if ($matches !== false && $matches->length > 1) {
                 throw new LightSamlSecurityException(sprintf(
                     'Duplicate ID "%s" found in document: XML Signature Wrapping attack detected',
@@ -221,7 +259,7 @@ class SignatureXmlReader extends AbstractSignatureReader
             XMLSecurityDSig::EXC_C14N_COMMENTS,
         ];
 
-        $transforms = $xpath->query('./ds:Transforms/ds:Transform', $reference);
+        $transforms = $xpath->query('./ds:Transforms/ds:Transform', $reference, false);
         foreach ($transforms ?: [] as $transform) {
             /** @var DOMElement $transform */
             $algorithm = $transform->getAttribute('Algorithm');
@@ -240,7 +278,7 @@ class SignatureXmlReader extends AbstractSignatureReader
         $xpath = new DOMXPath($sigNode->ownerDocument);
         $xpath->registerNamespace('ds', XMLSecurityDSig::XMLDSIGNS);
 
-        $list = $xpath->query('./ds:SignedInfo/ds:SignatureMethod', $sigNode);
+        $list = $xpath->query('./ds:SignedInfo/ds:SignatureMethod', $sigNode, false);
         if (!$list || 0 == $list->length) {
             throw new LightSamlXmlException('Missing SignatureMethod element');
         }
@@ -281,7 +319,7 @@ class SignatureXmlReader extends AbstractSignatureReader
         }
 
         $this->certificates = [];
-        $list = $context->getXpath()->query('./ds:KeyInfo/ds:X509Data/ds:X509Certificate', $node);
+        $list = $context->getXpath()->query('./ds:KeyInfo/ds:X509Data/ds:X509Certificate', $node, false);
         foreach ($list as $certNode) {
             $certData = trim($certNode->textContent);
             $certData = str_replace(["\r", "\n", "\t", ' '], '', $certData);
