@@ -109,7 +109,7 @@ abstract class AbstractSamlModel implements SamlElementInterface
     {
         $query = $namespacePrefix ? sprintf('%s:%s', $namespacePrefix, $nodeName) : $nodeName;
 
-        foreach ($context->getXpath()->query($query, $node) as $xml) {
+        foreach ($context->getXpath()->query($query, $node, false) as $xml) {
             if ($class !== null && $class !== '') {
                 $object = new $class();
                 if (!$object instanceof SamlElementInterface) {
@@ -192,7 +192,7 @@ abstract class AbstractSamlModel implements SamlElementInterface
     protected function oneElementFromXml(DOMNode $node, DeserializationContext $context, string $elementName, ?string $class, string $namespacePrefix): void
     {
         $query = $namespacePrefix !== '' ? sprintf('./%s:%s', $namespacePrefix, $elementName) : sprintf('./%s', $elementName);
-        $arr = $context->getXpath()->query($query, $node);
+        $arr = $context->getXpath()->query($query, $node, false);
         $value = $arr->length > 0 ? $arr->item(0) : null;
 
         if ($value) {
